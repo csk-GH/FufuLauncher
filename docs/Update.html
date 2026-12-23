@@ -1,21 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
-<head><meta charset="utf-8"><title>芙芙启动器更新说明</title></head>
-<body>
-<article>
-<h1>芙芙启动器 1.7.3.3 更新说明</h1>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>芙芙启动器更新说明</title></head>
+<body><article>
+<h1>芙芙启动器 1.7.3.4 更新说明</h1>
 <p>维护者：Silent Orbit</p>
 <h2>本次改动</h2>
-<p>1. 遥测接入维护者自己的 Sentry 项目。只有在“设置”中主动打开“使用遥测”并确认同意后才会启用；关闭开关会停用 Sentry。</p>
-<p>2. Sentry 启用了本地离线缓存：断网或关机时尚未发送的事件会留在本机，下次联网启动时重试。</p>
-<p>3. 性能追踪采样为 5%，性能分析采样为 0%；不发送默认 PII。</p>
-<p>4. 保留之前的更新渠道迁移（GitHub Releases / Pages）、SHA-256 更新校验、去除原作者远程限制以及屏蔽主插件联网的补丁。</p>
+<p>1. 用户协议与隐私政策改为热更新：启动时会优先从 GitHub Pages 读取最新文本；如果网络不可用，则显示安装包里随附的备用文本，不再出现“协议加载失败”。</p>
+<p>2. 公告、更新说明、更新清单都可以直接在 GitHub 上修改，不需要重新下载整个软件。</p>
+<p>3. 保留 1.7.3.3 的遥测方式：用户主动打开“使用遥测”后才会把诊断信息发送到维护者的 Sentry；支持离线缓存和下次联网补发。</p>
 <h2>安装</h2>
-<p>如果启动器已安装 1.7.3.2，可直接点击“更新”自动升级。更早的 1.7.3.1 需要手动安装一次本版本。安装包：FufuLauncher_Setup_v1.7.3.3.exe。</p>
+<p>已安装 1.7.3.2 或 1.7.3.3 的用户可直接在启动器内点击“更新”。安装包：FufuLauncher_Setup_v1.7.3.4.exe。</p>
 <p>手动下载：https://github.com/csk-GH/FufuLauncher/releases/latest</p>
-<p>SHA-256：37d81f86cc50ebae6754c0681f6b48cfa6f89dacd14898967580151aeb2f4fb0</p>
-<h2>说明</h2>
-<p>安装包没有 Authenticode 数字签名，更新器使用 Update.json 中的 SHA-256 校验。用户协议与隐私政策的离线版仍在准备中。</p>
-</article>
-</body>
-</html>
+<p>SHA-256：aae935196ee8d7e4a812f263ecc869fe991c21df07a1c114dbe78ba77a41d047</p>
+</article></body></html>

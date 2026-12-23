@@ -3,18 +3,19 @@
 <head><meta charset="utf-8"><title>芙芙启动器更新说明</title></head>
 <body>
 <article>
-<h1>芙芙启动器 1.7.3.2 更新说明</h1>
-<p>这是由 Silent Orbit 接手维护后的第一个测试发布版本。现有的 1.7.3.1 自定义版需要手动安装一次本版本；从 1.7.3.2 起，后续更新由本项目的 GitHub Releases 提供。</p>
+<h1>芙芙启动器 1.7.3.3 更新说明</h1>
+<p>维护者：Silent Orbit</p>
 <h2>本次改动</h2>
-<p>1. 更新检查、更新说明、公告和文件下载地址已迁移至本项目的 GitHub Pages / GitHub Releases，不再使用原作者的发布服务器。</p>
-<p>2. 稳定版更新改由发布清单中的 SHA-256 校验安装包完整性（本项目暂无代码签名证书）。</p>
-<p>3. 已切断原作者的 Sentry 与插件审计接收渠道；遥测默认只保存到本机 C:\芙芙启动器遥测（crashes.jsonl、plugin-audit.jsonl），不会上传。</p>
-<p>4. 继续保留：去除原作者远程封禁/强制轻量模式、远程插件配置基线的补丁，以及屏蔽 fufu.skin/Unlock.json 联网检查的主插件。</p>
-<h2>下载与安装</h2>
-<p>点击下方“更新”按钮，程序会打开更新器，从本项目的 GitHub Releases 下载 FufuLauncher_Setup_v1.7.3.2.exe 并启动安装。</p>
-<p>如果更新器无法启动或下载失败，可在浏览器打开：https://github.com/csk-GH/FufuLauncher/releases/latest 手动下载安装。</p>
-<h2>注意</h2>
-<p>请先退出正在运行的芙芙启动器再更新。旧版本的用户协议文本仍从原地址加载，当前可能显示加载失败；建议暂时直接勾选同意继续，这属于已知问题，后续会改成离线协议。</p>
+<p>1. 遥测接入维护者自己的 Sentry 项目。只有在“设置”中主动打开“使用遥测”并确认同意后才会启用；关闭开关会停用 Sentry。</p>
+<p>2. Sentry 启用了本地离线缓存：断网或关机时尚未发送的事件会留在本机，下次联网启动时重试。</p>
+<p>3. 性能追踪采样为 5%，性能分析采样为 0%；不发送默认 PII。</p>
+<p>4. 保留之前的更新渠道迁移（GitHub Releases / Pages）、SHA-256 更新校验、去除原作者远程限制以及屏蔽主插件联网的补丁。</p>
+<h2>安装</h2>
+<p>如果启动器已安装 1.7.3.2，可直接点击“更新”自动升级。更早的 1.7.3.1 需要手动安装一次本版本。安装包：FufuLauncher_Setup_v1.7.3.3.exe。</p>
+<p>手动下载：https://github.com/csk-GH/FufuLauncher/releases/latest</p>
+<p>SHA-256：37d81f86cc50ebae6754c0681f6b48cfa6f89dacd14898967580151aeb2f4fb0</p>
+<h2>说明</h2>
+<p>安装包没有 Authenticode 数字签名，更新器使用 Update.json 中的 SHA-256 校验。用户协议与隐私政策的离线版仍在准备中。</p>
 </article>
 </body>
 </html>

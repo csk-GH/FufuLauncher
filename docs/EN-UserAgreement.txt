@@ -1,0 +1,30 @@
+FufuLauncher User Agreement and Privacy Policy
+Version: 1.0
+Effective date: 2026-12-24
+Maintainer: Silent Orbit
+
+Please read this document before using the software. By checking the box and continuing, you confirm that you have read and understood it.
+
+1. About the service
+FufuLauncher is an unofficial third-party utility. It is not affiliated with, endorsed by, or authorized by miHoYo, HoYoverse, or their affiliates. Genshin Impact and related assets and marks belong to their respective rights holders. The software is provided "as is". The maintainer will try to fix problems but does not guarantee availability with every game version, system, or network, or the continued existence of third-party services. Features may depend on official miHoYo/HoYoverse APIs, GitHub, or other third-party services; changes to those services may break related features.
+
+2. Use and risk
+You must comply with applicable laws and the game's terms of service. Do not use this software for unlawful purposes, to harm fair play, or to infringe the rights of others. Some features (such as injection, frame-rate unlocking, or display-related plugins) may conflict with the game's terms and could result in warnings, restrictions, or bans. You choose whether to enable them and accept the consequences. Do not remove copyright, license, or attribution notices. The source code is provided under the licenses in its repository (including MIT and the licenses of individual components).
+
+3. Data and privacy
+Local data: account lists, login cookies, device identifiers, settings, plugin presets, and local logs are stored in the data directory you choose or in local system folders, under your control. The maintainer does not actively read or collect these local files.
+Official services: login, check-in, game records, downloads/updates, and server switching send necessary requests directly to official miHoYo/HoYoverse endpoints, subject to their privacy policies.
+Telemetry: telemetry starts only after you turn on "Use telemetry" in Settings and confirm. It may include crash/error type, message, stack trace, app version, operating-system/runtime information, and low-rate performance samples. It is currently sent to the maintainer through Sentry for troubleshooting, compatibility, and quality purposes. We do not intentionally collect account passwords, verification codes, login cookies, payment information, or chat content through telemetry. Information you voluntarily include in a bug report is used to handle that report.
+Update checks, announcements, and agreement/privacy-policy text loading make requests to GitHub, which may keep access logs under its privacy policy.
+
+4. Storage and your choices
+Telemetry is used only for maintenance and fault analysis, not for advertising. It is not sold or provided to unrelated third parties except as required by law. It is kept only as long as needed for maintenance and then deleted or anonymized. You can turn off "Use telemetry" in Settings at any time and delete local data/log folders. To request access, correction, or deletion of telemetry data, contact us below and include the event ID if available. Minors should use the software with the consent and guidance of a guardian.
+
+5. Third parties
+The software may use GitHub (updates, announcements, agreement hosting, issue feedback), Sentry (telemetry), and official miHoYo/HoYoverse services. Their processing is governed by their own privacy policies.
+
+6. Changes
+This agreement and privacy policy may be updated for changes in features, data practices, or legal requirements. Updated text will be published on this page with a new effective date. Material changes will be announced in the launcher when possible. Continued use after an update means you accept the updated text; if you do not agree, stop using and delete the software.
+
+Contact: https://github.com/csk-GH/FufuLauncher/issues
+Home page: https://csk-gh.github.io/FufuLauncher/

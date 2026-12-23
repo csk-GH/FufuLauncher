@@ -1,6 +1,6 @@
-# FufuLauncher（csk-GH 自维护更新仓库）
+# FufuLauncher（Silent Orbit 自维护更新仓库）
 
-这里是 csk-GH 接手维护的芙芙启动器更新与发布仓库。
+这里是 Silent Orbit 接手维护的芙芙启动器更新与发布仓库。
 
 - 最新版下载：https://github.com/csk-GH/FufuLauncher/releases/latest
 - 更新清单（GitHub Pages）：https://csk-gh.github.io/FufuLauncher/Update.json

@@ -1,0 +1,9 @@
+{
+  "SentryDsn": "https://a7db8beb8bde37c3dddcbe09ce92de06@o4512652224299008.ingest.us.sentry.io/4512652239044608",
+  "SentryTracesSampleRate": 0.05,
+  "SentryProfilesSampleRate": 0.0,
+  "LocalTelemetryDirectory": "C:\\芙芙启动器遥测",
+  "AuditChallengeUrl": "",
+  "AuditSubmitUrl": "",
+  "AuditToken": ""
+}

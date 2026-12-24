@@ -35,19 +35,7 @@ public partial class PluginStoreViewModel
 
         if (string.Equals(item.Id, "dlss5", StringComparison.OrdinalIgnoreCase))
         {
-            // The DLSS5 package is large and includes NVIDIA-restricted runtimes,
-            // so it stays on the upstream author's download pages. Once the user
-            // extracts it and selects the folder in Other settings, the local
-            // DLSS5 plugin card becomes available in plugin management.
-            try
-            {
-                await Windows.System.Launcher.LaunchUriAsync(new Uri("https://github.com/CXP-2024/dlss5_for_genshinimpact"));
-                StatusMessage = "已在浏览器打开 DLSS5 官方下载页；下载解压后，到「其他设置」选择 DLSS5 资源包路径。";
-            }
-            catch (Exception ex)
-            {
-                StatusMessage = "无法打开 DLSS5 下载页：" + ex.Message;
-            }
+            await InstallDlss5DirectAsync(item);
             return;
         }
 

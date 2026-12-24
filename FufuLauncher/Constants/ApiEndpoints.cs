@@ -242,9 +242,13 @@ namespace FufuLauncher.Constants
         public const string PaimonTimelineUrl = "https://paimon.moe/timeline";
         public const string PluginStoreBaseUrl = "https://fu1.fun";
         public const string PluginStoreApiPrefix = "/api/v1/plugins";
-        public const string PluginStoreListUrl = PluginStoreBaseUrl + PluginStoreApiPrefix + "/list";
+        // The original community store is offline. These two endpoints are static
+        // files in our GitHub Pages site; adding a plugin only requires updating
+        // list.json/categories.json and placing its files under docs/plugins/.
+        public const string StaticPluginStoreBaseUrl = "https://csk-gh.github.io/FufuLauncher/plugins";
+        public const string PluginStoreListUrl = StaticPluginStoreBaseUrl + "/list.json";
         public const string PluginStoreDetailUrl = PluginStoreBaseUrl + PluginStoreApiPrefix + "/detail";
-        public const string PluginStoreCategoriesUrl = PluginStoreBaseUrl + PluginStoreApiPrefix + "/categories";
+        public const string PluginStoreCategoriesUrl = StaticPluginStoreBaseUrl + "/categories.json";
         public const string PluginStoreHashUrl = PluginStoreBaseUrl + PluginStoreApiPrefix + "/hash";
         public const string PluginStoreStatsUrl = PluginStoreBaseUrl + PluginStoreApiPrefix + "/stats";
         public const string PluginStoreLeaderboardUrl = PluginStoreBaseUrl + PluginStoreApiPrefix + "/leaderboard";

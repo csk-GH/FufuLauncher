@@ -188,6 +188,22 @@ public class PluginStoreService
             var response = await _httpClient.GetStringAsync(url);
             var result = DeserializeResponse<PluginListData>(response);
             var data = result?.Data ?? new PluginListData();
+            // GitHub Pages serves the same static list.json for every query string,
+            // so filtering, sorting and paging happen locally in the launcher.
+            var all = data.Plugins ?? new List<PluginStoreItem>();
+            if (!string.IsNullOrWhiteSpace(category))
+                all = all.Where(p => string.Equals(p.Category, category, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (!string.IsNullOrWhiteSpace(search))
+                all = all.Where(p => new[] { p.Name, p.Description, p.LongDescription, p.Developer, p.Id }
+                    .Concat(p.Tags ?? new List<string>())
+                    .Any(t => !string.IsNullOrWhiteSpace(t) && t.Contains(search, StringComparison.OrdinalIgnoreCase))).ToList();
+            all = string.Equals(sort, "newest", StringComparison.OrdinalIgnoreCase)
+                ? all.OrderByDescending(p => p.UpdatedAt).ToList()
+                : all.OrderByDescending(p => p.Downloads).ToList();
+            var total = all.Count;
+            data.Total = total;
+            data.Page = page;
+            data.Plugins = all.Skip(Math.Max(0, page - 1) * pageSize).Take(pageSize).ToList();
             if (data.Plugins != null)
             {
                 foreach (var p in data.Plugins)

@@ -1,0 +1,11 @@
+{
+  "retcode": 0,
+  "message": "ok",
+  "data": {
+    "categories": [
+      { "key": "visuals", "display_name": "画质增强", "icon": "\uE790" },
+      { "key": "utility", "display_name": "实用工具", "icon": "\uE90F" },
+      { "key": "gameplay", "display_name": "游戏功能", "icon": "\uE7FC" }
+    ]
+  }
+}

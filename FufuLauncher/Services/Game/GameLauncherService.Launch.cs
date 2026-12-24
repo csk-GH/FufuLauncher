@@ -78,6 +78,15 @@ public partial class GameLauncherService
                 return BuildCancelledResult(logBuilder);
             }
 
+            // Use the package's own injection chain when the user enabled both the
+            // global plugin-loading switch and the DLSS5 plugin. Off means off for
+            // every plugin, including DLSS5.
+            var dlss5Result = await TryLaunchDlss5Async(gameExePath, logBuilder, cancellationToken);
+            if (dlss5Result != null)
+            {
+                return dlss5Result;
+            }
+
             await ApplyGenshinHDRConfigAsync(logBuilder);
 
             string? authTicket = null;

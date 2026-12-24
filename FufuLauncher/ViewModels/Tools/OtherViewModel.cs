@@ -1,4 +1,4 @@
-﻿/*
+/*
 Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
@@ -75,6 +75,7 @@ namespace FufuLauncher.ViewModels
             _dispatcherQueue = App.MainWindow.DispatcherQueue;
 
             BrowseProgramCommand = new AsyncRelayCommand(BrowseProgramAsync);
+            InitializeDlss5Commands();
             SaveSettingsCommand = new AsyncRelayCommand(SaveSettingsAsync);
             RecordTriggerKeyCommand = new RelayCommand(StartRecordingTriggerKey);
             RecordClickKeyCommand = new RelayCommand(StartRecordingClickKey);
@@ -84,6 +85,7 @@ namespace FufuLauncher.ViewModels
             _autoClickerService.IsEnabledChanged += AutoClickerService_IsEnabledChanged;
 
             LoadSettings();
+            _ = LoadDlss5PathAsync();
         }
     }
 }

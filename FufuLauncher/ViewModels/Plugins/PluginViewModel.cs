@@ -19,7 +19,7 @@ using Windows.Storage.Pickers;
 
 namespace FufuLauncher.ViewModels;
 
-public class PluginViewModel : INotifyPropertyChanged
+public partial class PluginViewModel : INotifyPropertyChanged
 {
     private readonly string _pluginsPath;
     private ObservableCollection<PluginItem> _plugins;
@@ -109,6 +109,7 @@ public class PluginViewModel : INotifyPropertyChanged
         DeletePluginCommand = new RelayCommand<PluginItem>(DeletePlugin);
         SortCommand = new RelayCommand<string>(SortPlugins);
         OpenFolderCommand = new RelayCommand(OpenPluginFolder);
+        _ = LoadDlss5StateAsync();
     }
 
     private void EnsureDirectoryExists()

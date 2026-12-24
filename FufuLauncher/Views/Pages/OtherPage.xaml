@@ -180,6 +180,70 @@
                 </StackPanel>
 
                 <StackPanel>
+                    <TextBlock Text="DLSS5 画质增强"
+                               Style="{StaticResource SectionHeaderStyle}" />
+
+                    <Grid Style="{StaticResource SettingsCardStyle}" Translation="0,0,32">
+                        <Grid.Shadow>
+                            <ThemeShadow />
+                        </Grid.Shadow>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon FontFamily="{StaticResource FluentIconsFont}" Glyph="&#xE7F8;" FontSize="25"
+                                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Margin="0,0,16,0" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="DLSS5 资源包路径"
+                                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                                           FontFamily="{StaticResource AppGlobalFont}" />
+                                <TextBlock Text="选择下载并解压后的 DLSS5_GI_Ready 文件夹；启用开关在「插件」页面。"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Opacity="0.6" FontFamily="{StaticResource AppGlobalFont}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Rectangle Grid.Row="1" Height="1" Fill="{ThemeResource SafeBorderBrush}"
+                                   Margin="-24,16,-24,16" />
+
+                        <Grid Grid.Row="2" RowSpacing="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         PlaceholderText="例如 D:\DLSS5_GI_Ready_v1.3\DLSS5_GI_Ready"
+                                         Text="{x:Bind ViewModel.Dlss5ResourcePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="1" Content="选择文件夹"
+                                        Command="{x:Bind ViewModel.BrowseDlss5PathCommand}"
+                                        VerticalAlignment="Bottom" />
+                                <Button Grid.Column="2" Content="应用"
+                                        Command="{x:Bind ViewModel.ApplyDlss5PathCommand}"
+                                        VerticalAlignment="Bottom" />
+                            </Grid>
+                            <TextBlock Grid.Row="1" FontSize="12"
+                                       Foreground="{ThemeResource SafeSecondaryTextBrush}"
+                                       Text="{x:Bind ViewModel.Dlss5PathStatus, Mode=OneWay}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel>
                     <TextBlock Text="{helpers:Loc Key=OtherPage_AccessibilityTools}"
                                Style="{StaticResource SectionHeaderStyle}" />
 

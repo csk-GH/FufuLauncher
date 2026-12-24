@@ -396,6 +396,30 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0">
+                    <Grid Style="{StaticResource SafePluginCardStyle}" Translation="0,0,32">
+                        <Grid.Shadow>
+                            <ThemeShadow />
+                        </Grid.Shadow>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="24"
+                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                  Margin="0,0,16,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="DLSS5 画质增强" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                       FontFamily="{StaticResource AppGlobalFont}"
+                                       Foreground="{ThemeResource SafeTextBrush}" />
+                            <TextBlock Text="{x:Bind ViewModel.Dlss5StatusText, Mode=OneWay}"
+                                       Foreground="{ThemeResource SafeSecondaryTextBrush}"
+                                       FontFamily="{StaticResource AppGlobalFont}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center"
+                                      IsOn="{x:Bind ViewModel.IsDlss5Enabled, Mode=TwoWay}"
+                                      IsEnabled="{x:Bind ViewModel.IsDlss5Available, Mode=OneWay}" />
+                    </Grid>
                     <ListView x:Name="PluginListView"
                               ItemsSource="{x:Bind ViewModel.Plugins, Mode=OneWay}"
                               ContainerContentChanging="OnPluginLayoutContainerChanging"

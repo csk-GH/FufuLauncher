@@ -1,4 +1,4 @@
-﻿/*
+/*
 Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
@@ -82,8 +82,10 @@ public class GameConfigService : IGameConfigService
             {
                 var content = await File.ReadAllTextAsync(configPath);
 
+                // Updated clients can leave an old [General] block above the current one.
+                // The last game_version entry is the active value shown by the game.
                 var versionLine = content.Split('\n')
-                    .FirstOrDefault(line => line.StartsWith("game_version=", StringComparison.OrdinalIgnoreCase));
+                    .LastOrDefault(line => line.StartsWith("game_version=", StringComparison.OrdinalIgnoreCase));
                 if (versionLine != null)
                 {
                     var parts = versionLine.Split('=', 2);

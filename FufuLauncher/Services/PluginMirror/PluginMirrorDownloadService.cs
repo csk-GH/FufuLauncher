@@ -34,7 +34,7 @@ public class PluginMirrorDownloadService
 
     public async Task<bool> TryDownloadViaMirrorAsync(PluginStoreService storeService,
         string fileUrl, string destinationPath, IProgress<DownloadProgressInfo>? progress,
-        string? expectedHash, CancellationToken cancellationToken)
+        string? expectedHash, CancellationToken cancellationToken, long? expectedSize = null)
     {
         if (!await IsEnabledAsync()) return false;
         if (_mirrorProvider.LoadConfig().Mirrors.Count == 0)
@@ -71,14 +71,14 @@ public class PluginMirrorDownloadService
         PluginMirrorDownloadWindow? window = null;
         if (dispatcherQueue.HasThreadAccess)
         {
-            window = CreateWindow(storeService, targetUrl, destinationPath, progress, expectedHash, cancellationToken);
+            window = CreateWindow(storeService, targetUrl, destinationPath, progress, expectedHash, cancellationToken, expectedSize);
         }
         else
         {
             await dispatcherQueue.EnqueueAsync(() =>
             {
                 window = CreateWindow(storeService, targetUrl, destinationPath, progress, expectedHash,
-                    cancellationToken);
+                    cancellationToken, expectedSize);
             });
         }
 
@@ -90,10 +90,10 @@ public class PluginMirrorDownloadService
 
     private PluginMirrorDownloadWindow CreateWindow(PluginStoreService storeService,
         string fileUrl, string destinationPath, IProgress<DownloadProgressInfo>? progress,
-        string? expectedHash, CancellationToken cancellationToken)
+        string? expectedHash, CancellationToken cancellationToken, long? expectedSize = null)
     {
         var window = new PluginMirrorDownloadWindow(storeService, _mirrorProvider,
-            fileUrl, destinationPath, progress, expectedHash, cancellationToken);
+            fileUrl, destinationPath, progress, expectedHash, cancellationToken, expectedSize);
         window.Closed += (s, e) => _activeWindow = null;
         _activeWindow = window;
         window.Activate();

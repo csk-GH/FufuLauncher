@@ -114,10 +114,24 @@ public sealed partial class ControlPanelPage : Page
         CutsceneResourcesWindow.Show();
     }
 
-    private void OnOpenCommunityClick(object sender, RoutedEventArgs e)
+    private async void OnOpenCommunityClick(object sender, RoutedEventArgs e)
     {
-        var window = new CommunityWindow();
-        window.Activate();
+        // Keep the community card as a placeholder, but do not open the
+        // discontinued VanillaBBS backend until a replacement is ready.
+        var dialog = new ContentDialog
+        {
+            Title = "VanillaBBS",
+            Content = "社区论坛暂时停止服务，入口先保留，稍后更新后开放。",
+            CloseButtonText = "知道了",
+            XamlRoot = XamlRoot
+        };
+        try
+        {
+            await dialog.ShowAsync();
+        }
+        catch
+        {
+        }
     }
 
     private void OnOpenMiyousheClick(object sender, RoutedEventArgs e)

@@ -25,6 +25,7 @@ public sealed partial class PluginMirrorDownloadWindow : Window
     private readonly IProgress<DownloadProgressInfo>? _progress;
     private readonly string? _expectedHash;
     private readonly CancellationToken _outerToken;
+    private readonly long? _expectedSize;
 
     private readonly TaskCompletionSource<bool> _completionTcs =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -46,7 +47,7 @@ public sealed partial class PluginMirrorDownloadWindow : Window
 
     public PluginMirrorDownloadWindow(PluginStoreService storeService, MirrorSiteProvider mirrorProvider,
         string fileUrl, string destinationPath, IProgress<DownloadProgressInfo>? progress, string? expectedHash,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, long? expectedSize = null)
     {
         InitializeComponent();
 
@@ -57,6 +58,7 @@ public sealed partial class PluginMirrorDownloadWindow : Window
         _progress = progress;
         _expectedHash = expectedHash;
         _outerToken = cancellationToken;
+        _expectedSize = expectedSize;
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);

@@ -3,6 +3,7 @@ Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
 
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using FufuLauncher.Contracts.Services;
@@ -35,7 +36,8 @@ public static class Dlss5IntegrationService
     private static bool IsPackageRoot(string path) =>
         Directory.Exists(path) &&
         File.Exists(Path.Combine(path, "unlockfps_nc.exe")) &&
-        File.Exists(Path.Combine(path, "fps_config.json")) &&
+        (File.Exists(Path.Combine(path, "fps_config.json")) ||
+         File.Exists(Path.Combine(path, "payload", "_internal", "configure_and_start.ps1"))) &&
         File.Exists(Path.Combine(path, "payload", "ReShade", "ReShade64.dll")) &&
         File.Exists(Path.Combine(path, "payload", "Bridge", "Dx11FsrBridge.dll")) &&
         File.Exists(Path.Combine(path, "payload", "OptiScaler", "OptiScaler.dll"));
@@ -63,6 +65,9 @@ public static class Dlss5IntegrationService
         if (!IsValidPackageRoot(root)) throw new InvalidOperationException("DLSS5 资源包路径无效。");
 
         var configPath = Path.Combine(root, "fps_config.json");
+        if (!File.Exists(configPath))
+            await InitializePackageAsync(root, gameExePath);
+
         var config = JsonNode.Parse(await File.ReadAllTextAsync(configPath))?.AsObject()
                      ?? throw new InvalidOperationException("DLSS5 配置文件无法读取。");
 
@@ -97,6 +102,49 @@ public static class Dlss5IntegrationService
         await File.WriteAllTextAsync(temp, config.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }), System.Text.Encoding.UTF8);
         File.Move(temp, configPath, true);
         await settings.SaveSettingAsync(LastTargetFpsSettingKey, Math.Clamp(targetFps, 30, 360));
+    }
+
+    /// <summary>
+    /// A freshly extracted DLSS5 archive has no fps_config.json yet; the
+    /// package normally creates it on its first batch run. Run its supported
+    /// ConfigureOnly mode once so the integrated launch works without the user
+    /// having to run a separate .bat file first.
+    /// </summary>
+    private static async Task InitializePackageAsync(string root, string gameExePath)
+    {
+        var script = Path.Combine(root, "payload", "_internal", "configure_and_start.ps1");
+        if (!File.Exists(script))
+            throw new InvalidOperationException("DLSS5 资源包缺少配置脚本，请重新解压完整资源包。");
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = "powershell.exe",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        startInfo.ArgumentList.Add("-NoProfile");
+        startInfo.ArgumentList.Add("-ExecutionPolicy");
+        startInfo.ArgumentList.Add("Bypass");
+        startInfo.ArgumentList.Add("-File");
+        startInfo.ArgumentList.Add(script);
+        startInfo.ArgumentList.Add("-GamePath");
+        startInfo.ArgumentList.Add(gameExePath);
+        startInfo.ArgumentList.Add("-ConfigureOnly");
+
+        using var process = Process.Start(startInfo)
+                            ?? throw new InvalidOperationException("无法初始化 DLSS5 资源包。");
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        if (process.ExitCode != 0 || !File.Exists(Path.Combine(root, "fps_config.json")))
+        {
+            var detail = (await stderr).Trim();
+            if (detail.Length == 0) detail = (await stdout).Trim();
+            throw new InvalidOperationException(
+                "DLSS5 资源包初始化失败" + (detail.Length > 0 ? "：" + detail : $"（退出码 {process.ExitCode}）"));
+        }
     }
 
     private static string GetBuiltInFpsUnlock(string root)

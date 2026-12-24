@@ -412,7 +412,6 @@ namespace FufuLauncher.Constants
         public const string AuthorGithubUrl = GithubWebBase + "/CodeCubist";
         public const string AuthorAvatarUrl = GithubAvatarsBase + "/u/249788103?v=4";
         public const string ServiceStatusWebUrl = "https://status.fu1.fun/";
-        public const string CommunityForumUrl = "https://bbs.xcnahida.cn/";
         public const string StatsMonitorListUrl = StatsUptimeRobotBase + "/api/getMonitorList/sPFa3CV3SA";
         public const string StatsMonitorDetailUrl = StatsUptimeRobotBase + "/api/getMonitor/sPFa3CV3SA";
         public const string IpCountryCodeUrl = "http://ip-api.com/line/?fields=countryCode";

@@ -291,6 +291,8 @@ public sealed partial class ParallelDownloadService
             probeCts.CancelAfter(opt.RequestTimeout);
 
             HttpResponseMessage? headResp = null;
+            long headLength = 0;
+            bool headRange = false;
             try
             {
                 using var req = CreateRequest(HttpMethod.Head, url, opt);
@@ -299,10 +301,14 @@ public sealed partial class ParallelDownloadService
 
                 if (headResp.IsSuccessStatusCode)
                 {
-                    return new ProbeResult(SupportsRange(headResp), headResp.Content.Headers.ContentLength ?? 0);
+                    headRange = SupportsRange(headResp);
+                    headLength = headResp.Content.Headers.ContentLength ?? 0;
+                    if (headRange && headLength > 0) return new ProbeResult(true, headLength);
+                    // Some plain proxies reply to HEAD with a contentless 200 and
+                    // no range headers even though GET Range works. Fall through
+                    // to a real small range request instead of trusting that HEAD.
                 }
-
-                if (headResp.StatusCode is not (HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented))
+                else if (headResp.StatusCode is not (HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented))
                 {
                     throw new DownloadFailedException(
                         string.Format("Download_HeadPreflightFailed_Format".GetLocalized(), (int)headResp.StatusCode, headResp.ReasonPhrase),
@@ -335,14 +341,25 @@ public sealed partial class ParallelDownloadService
             }
 
             long length = probeResp.Content.Headers.ContentRange?.Length
-                          ?? probeResp.Content.Headers.ContentLength
-                          ?? 0;
+                          ?? (headLength > 1 ? headLength : 0);
+            if (length <= 0 && SupportsRange(probeResp))
+            {
+                // Some mirrors return 206 but omit Content-Range. Read only the
+                // headers of a normal GET to discover total length without a body.
+                using var lengthReq = CreateRequest(HttpMethod.Get, url, opt);
+                using var lengthResp = await client.SendAsync(lengthReq, HttpCompletionOption.ResponseHeadersRead, probeCts.Token)
+                    .ConfigureAwait(false);
+                if (lengthResp.IsSuccessStatusCode)
+                    length = lengthResp.Content.Headers.ContentLength ?? 0;
+            }
 
             return new ProbeResult(SupportsRange(probeResp), length);
         }
     }
 
     private static bool SupportsRange(HttpResponseMessage resp) =>
+        resp.StatusCode == HttpStatusCode.PartialContent ||
+        string.Equals(resp.Content.Headers.ContentRange?.Unit, "bytes", StringComparison.OrdinalIgnoreCase) ||
         resp.Headers.AcceptRanges?.Any(r => r.Equals("bytes", StringComparison.OrdinalIgnoreCase)) == true;
 
     private static async Task RunStallWatchdogAsync(

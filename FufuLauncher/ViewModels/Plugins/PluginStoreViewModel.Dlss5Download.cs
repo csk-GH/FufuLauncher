@@ -18,13 +18,15 @@ public partial class PluginStoreViewModel
 {
     private const string Dlss5ArchiveFileName = "DLSS5_GI_Ready_v1.3_PreNR_RTX30_RTX50_20260905.7z";
     private const string Dlss5ExpectedSha256 = "95A87BC1B5C981A7AFA63E9E18BB68410B1697D3F20108418AC9B7A4050388CF";
+    private const long Dlss5ArchiveSize = 221201410;
+    private const string PluginDownloadInstallIdKey = "PluginDownloadInstallId";
 
     private sealed record Dlss5DownloadSource(string Label, string Detail, string Url);
 
     private static readonly Dlss5DownloadSource[] Dlss5DownloadSources =
     {
         new("Silent Orbit 的 GitHub 仓库（推荐）",
-            "从本项目的 GitHub Release 下载；会自动应用「镜像加速」设置。",
+            "从本项目的 GitHub Release 下载；使用多线程分段加速。",
             "https://github.com/csk-GH/FufuLauncher/releases/download/v1.7.3.6/" + Dlss5ArchiveFileName),
         new("原作者 Google Drive",
             "从原作者发布的 Google Drive 直链下载；适合能正常访问 Google 的网络。",
@@ -51,7 +53,7 @@ public partial class PluginStoreViewModel
                     },
                     new TextBlock
                     {
-                        Text = "• GitHub：从本项目下载，推荐，可使用镜像加速。\n• Google Drive：从原作者发布页的直链下载，海外网络更合适。",
+                        Text = "• GitHub：从本项目下载，推荐，使用多线程分段下载。\n• Google Drive：从原作者发布页的直链下载，海外网络更合适。",
                         TextWrapping = TextWrapping.Wrap,
                     },
                 },
@@ -229,10 +231,27 @@ public partial class PluginStoreViewModel
             try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
             DebugLog.Info("PluginStoreViewModel.Dlss5Download",
                 $"[DLSS5] Direct download from {source.Label} to {destinationPath}");
-            await _storeService.DownloadFileAsync(source.Url, tempPath, progress, Dlss5ExpectedSha256,
-                cancellationToken: cts.Token);
+            await _storeService.DownloadLargeFileAsync(source.Url, tempPath, progress, Dlss5ExpectedSha256,
+                cancellationToken: cts.Token, expectedSize: Dlss5ArchiveSize);
             File.Move(tempPath, destinationPath, true);
             active = false;
+            try
+            {
+                var rawId = (await _localSettingsService.ReadSettingAsync(PluginDownloadInstallIdKey))
+                    ?.ToString()?.Trim('"');
+                if (!Guid.TryParse(rawId, out var installGuid))
+                {
+                    installGuid = Guid.NewGuid();
+                    await _localSettingsService.SaveSettingAsync(PluginDownloadInstallIdKey, installGuid.ToString("D"));
+                }
+                await _storeService.ReportDlss5DownloadAsync(installGuid.ToString("D"));
+            }
+            catch (Exception ex)
+            {
+                // A statistics failure must not hide a successfully verified download.
+                DebugLog.Info("PluginStoreViewModel.Dlss5Download",
+                    $"[DLSS5] Download counter report failed: {ex.Message}");
+            }
             savedPath = destinationPath;
             item.InstallProgress = 100;
             item.InstallProgressPercent = 100;

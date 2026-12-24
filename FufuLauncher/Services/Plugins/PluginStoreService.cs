@@ -10,6 +10,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using FufuLauncher.Constants;
 using FufuLauncher.Models;
+using FufuLauncher.Models.Download;
+using FufuLauncher.Services.Download;
 using FufuLauncher.Helpers;
 using FufuLauncher.Services.PluginMirror;
 
@@ -19,6 +21,7 @@ public class PluginStoreService
 {
     private readonly HttpClient _httpClient;
     private readonly PluginMirrorDownloadService _mirrorDownloadService;
+    private const string PluginCounterBaseUrl = "https://fufu-plugin-stats-pages.pages.dev";
 
     private static readonly string ClientVersion =
         Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "1.0.0.0";
@@ -197,6 +200,7 @@ public class PluginStoreService
                 all = all.Where(p => new[] { p.Name, p.Description, p.LongDescription, p.Developer, p.Id }
                     .Concat(p.Tags ?? new List<string>())
                     .Any(t => !string.IsNullOrWhiteSpace(t) && t.Contains(search, StringComparison.OrdinalIgnoreCase))).ToList();
+            await RefreshDlss5DownloadCountAsync(all);
             all = string.Equals(sort, "newest", StringComparison.OrdinalIgnoreCase)
                 ? all.OrderByDescending(p => p.UpdatedAt).ToList()
                 : all.OrderByDescending(p => p.Downloads).ToList();
@@ -227,6 +231,116 @@ public class PluginStoreService
             DebugLog.Info("PluginStoreService", $"[PluginStoreService] Error fetching plugin list: {ex.Message}");
             throw new InvalidOperationException(string.Format("PluginStoreLoadListFailed".GetLocalized(), ex.Message),
                 ex);
+        }
+    }
+
+    private static long? _cachedDlss5DownloadCount;
+    private static DateTime _lastDlss5DownloadCountFetchUtc = DateTime.MinValue;
+    private static readonly SemaphoreSlim Dlss5DownloadCountLock = new(1, 1);
+
+    /// <summary>
+    /// Reads the shared in-app download counter. Falls back to the GitHub Release
+    /// attachment count (and then to the catalog) if the counter is unreachable.
+    /// </summary>
+    private async Task RefreshDlss5DownloadCountAsync(List<PluginStoreItem> items)
+    {
+        var dlss5 = items.FirstOrDefault(p => string.Equals(p.Id, "dlss5", StringComparison.OrdinalIgnoreCase));
+        if (dlss5 == null) return;
+
+        if (_cachedDlss5DownloadCount is { } cached &&
+            DateTime.UtcNow - _lastDlss5DownloadCountFetchUtc < TimeSpan.FromMinutes(5))
+        {
+            dlss5.Downloads = cached;
+            return;
+        }
+
+        await Dlss5DownloadCountLock.WaitAsync();
+        try
+        {
+            if (_cachedDlss5DownloadCount is { } cachedAgain &&
+                DateTime.UtcNow - _lastDlss5DownloadCountFetchUtc < TimeSpan.FromMinutes(5))
+            {
+                dlss5.Downloads = cachedAgain;
+                return;
+            }
+
+            long? number = null;
+            try
+            {
+                using var counterCts = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+                var counterJson = await _httpClient.GetStringAsync(
+                    PluginCounterBaseUrl + "/api/plugins/dlss5/stats", counterCts.Token);
+                using var counterDoc = JsonDocument.Parse(counterJson);
+                if (counterDoc.RootElement.TryGetProperty("downloads", out var counterValue) &&
+                    counterValue.TryGetInt64(out var counterNumber))
+                {
+                    number = counterNumber;
+                }
+            }
+            catch (Exception ex)
+            {
+                DebugLog.Info("PluginStoreService", $"[PluginStoreService] Counter stats unavailable: {ex.Message}");
+            }
+
+            if (number == null)
+            {
+                try
+                {
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                    var url = "https://api.github.com/repos/csk-GH/FufuLauncher/releases/tags/v1.7.3.6";
+                    var json = await _httpClient.GetStringAsync(url, cts.Token);
+                    using var doc = JsonDocument.Parse(json);
+                    if (doc.RootElement.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var asset in assets.EnumerateArray())
+                        {
+                            if (!asset.TryGetProperty("name", out var name) ||
+                                name.GetString() != "DLSS5_GI_Ready_v1.3_PreNR_RTX30_RTX50_20260905.7z" ||
+                                !asset.TryGetProperty("download_count", out var count) ||
+                                !count.TryGetInt64(out var fallback)) continue;
+                            number = fallback;
+                            break;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    DebugLog.Info("PluginStoreService", $"[PluginStoreService] GitHub fallback count failed: {ex.Message}");
+                }
+            }
+
+            if (number is { } total)
+            {
+                _cachedDlss5DownloadCount = total;
+                _lastDlss5DownloadCountFetchUtc = DateTime.UtcNow;
+                dlss5.Downloads = total;
+            }
+        }
+        catch (Exception ex)
+        {
+            DebugLog.Info("PluginStoreService", $"[PluginStoreService] Download count fetch failed: {ex.Message}");
+        }
+        finally
+        {
+            Dlss5DownloadCountLock.Release();
+        }
+    }
+
+    public async Task ReportDlss5DownloadAsync(string installId)
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+            using var content = new StringContent(
+                JsonSerializer.Serialize(new { installId }),
+                Encoding.UTF8,
+                "application/json");
+            await _httpClient.PostAsync(PluginCounterBaseUrl + "/api/plugins/dlss5/download", content, cts.Token);
+        }
+        catch (Exception ex)
+        {
+            // Counting must never turn a successful download into a failure.
+            DebugLog.Info("PluginStoreService", $"[PluginStoreService] Counter report failed: {ex.Message}");
         }
     }
 
@@ -479,6 +593,61 @@ public class PluginStoreService
 
         await DownloadFileCoreAsync(url, destinationPath, progress, expectedHash,
             checkErrorGate: true, cancellationToken);
+    }
+
+    /// <summary>
+    /// Downloader for large plugin packages. It uses the built-in parallel
+    /// range downloader instead of the single-stream path; new large plugins
+    /// should call this method too. Large files deliberately use the official
+    /// URL directly because the legacy mirror window's probe does not work
+    /// reliably with segmented downloads.
+    /// </summary>
+    public async Task DownloadLargeFileAsync(string fileUrl, string destinationPath,
+        IProgress<DownloadProgressInfo>? progress = null, string? expectedSha256 = null,
+        CancellationToken cancellationToken = default, long? expectedSize = null)
+    {
+        var url = AppendTokens(fileUrl, null, null);
+
+        await DownloadFileParallelCoreAsync(url, destinationPath, progress, expectedSha256, cancellationToken, expectedSize);
+    }
+
+    internal async Task DownloadFileParallelCoreAsync(string url, string destinationPath,
+        IProgress<DownloadProgressInfo>? progress, string? expectedSha256,
+        CancellationToken cancellationToken, long? expectedSize = null)
+    {
+        var options = new ParallelDownloadOptions
+        {
+            MaxParallelSegments = 16,
+            ChunkMultiplier = 6,
+            MinChunkSize = 256 * 1024,
+            MaxRetries = 4,
+            EnableResume = false,
+            ExpectedSize = expectedSize,
+        };
+        var parallelProgress = new Progress<ParallelDownloadProgress>(p =>
+            progress?.Report(p.ToProgressInfo()));
+        try
+        {
+            await new ParallelDownloadService()
+                .DownloadAsync(url, destinationPath, options, parallelProgress, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (DownloadFailedException ex) when (ex.Reason == DownloadFailureReason.Cancelled)
+        {
+            throw new OperationCanceledException("PluginStoreCancelled".GetLocalized(), ex);
+        }
+
+        if (!string.IsNullOrWhiteSpace(expectedSha256))
+        {
+            await using var stream = File.OpenRead(destinationPath);
+            var actual = Convert.ToHexString(
+                await System.Security.Cryptography.SHA256.HashDataAsync(stream, cancellationToken));
+            if (!string.Equals(actual, expectedSha256, StringComparison.OrdinalIgnoreCase))
+            {
+                try { File.Delete(destinationPath); } catch { }
+                throw new HashMismatchException("PluginStoreHashMismatch".GetLocalized());
+            }
+        }
     }
 
     internal async Task DownloadFileCoreAsync(string url, string destinationPath,

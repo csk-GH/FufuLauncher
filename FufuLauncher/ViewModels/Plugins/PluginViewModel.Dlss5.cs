@@ -59,7 +59,6 @@ public partial class PluginViewModel
             var path = await settings.ReadSettingAsync(Dlss5IntegrationService.ResourcePathSettingKey);
             IsDlss5Available = Dlss5IntegrationService.IsValidPackageRoot(path?.ToString());
             var enabled = await Dlss5IntegrationService.IsEnabledAsync(settings);
-            var injection = await settings.ReadSettingAsync("UseInjection");
             _syncingDlss5 = true;
             IsDlss5Enabled = enabled;
             _syncingDlss5 = false;
@@ -67,9 +66,7 @@ public partial class PluginViewModel
                 ? "请先在「其他设置」选择 DLSS5 资源包路径。"
                 : !enabled
                     ? "已关闭。"
-                    : injection != null && Convert.ToBoolean(injection)
-                        ? "已启用：点击「启动游戏」后会先询问目标帧率，再使用 DLSS5 启动。"
-                        : "已启用，但主界面的「启动游戏时加载插件」是关闭的；此时不会加载任何插件。";
+                    : "已启用。启动时以「启动游戏时加载插件」总开关为准：关闭时不加载任何插件，打开后才会询问目标帧率并走 DLSS5 启动。";
         }
         catch (Exception ex)
         {

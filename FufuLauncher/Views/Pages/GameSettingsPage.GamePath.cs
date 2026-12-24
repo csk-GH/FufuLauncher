@@ -1,4 +1,4 @@
-﻿/*
+/*
 Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
@@ -292,8 +292,10 @@ public sealed partial class GameSettingsPage
                 if (configPath != null && File.Exists(configPath))
                 {
                     var content = await File.ReadAllTextAsync(configPath);
+                    // A game update can leave an old [General] section above the
+                    // current one; the final game_version entry is authoritative.
                     var versionLine = content.Split('\n')
-                        .FirstOrDefault(line => line.StartsWith("game_version=", StringComparison.OrdinalIgnoreCase));
+                        .LastOrDefault(line => line.StartsWith("game_version=", StringComparison.OrdinalIgnoreCase));
                     if (versionLine != null)
                     {
                         var parts = versionLine.Split('=', 2);

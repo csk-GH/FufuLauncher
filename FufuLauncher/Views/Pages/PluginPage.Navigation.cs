@@ -1,4 +1,4 @@
-﻿/*
+/*
 Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
@@ -21,6 +21,13 @@ public sealed partial class PluginPage
     {
         if (_isConfigNavigating || sender is not Button { Tag: PluginItem item } || !item.HasConfig)
         {
+            return;
+        }
+
+        if (item.IsDlss5)
+        {
+            if (App.MainWindow is MainWindow mainWindow)
+                mainWindow.NavigateToPage("FufuLauncher.ViewModels.OtherViewModel");
             return;
         }
 

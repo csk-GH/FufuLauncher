@@ -1,4 +1,4 @@
-﻿/*
+/*
 Copyright (c) FufuLauncher Dev Team. All rights reserved.
 Licensed under the MIT License.
 */
@@ -18,6 +18,20 @@ public sealed partial class PluginPage
     private async void OnPluginToggled(object sender, RoutedEventArgs e)
     {
         if (sender is not ToggleSwitch toggleSwitch || toggleSwitch.Tag is not PluginItem item) return;
+
+        if (item.IsDlss5)
+        {
+            if (toggleSwitch.IsOn == item.IsEnabled) return;
+            if (!ViewModel.IsDlss5Available)
+            {
+                toggleSwitch.IsOn = item.IsEnabled;
+                return;
+            }
+
+            await ViewModel.SetDlss5EnabledFromUiAsync(toggleSwitch.IsOn);
+            if (toggleSwitch.IsOn != item.IsEnabled) toggleSwitch.IsOn = item.IsEnabled;
+            return;
+        }
 
         if (toggleSwitch.IsOn != item.IsEnabled)
         {
@@ -60,6 +74,7 @@ public sealed partial class PluginPage
     {
         if (sender is MenuFlyoutItem item && item.Tag is PluginItem pluginItem)
         {
+            if (pluginItem.IsDlss5) return;
             var currentFolderName = new DirectoryInfo(pluginItem.DirectoryPath).Name;
 
             var dialog = new ContentDialog
@@ -90,6 +105,7 @@ public sealed partial class PluginPage
     {
         if (sender is MenuFlyoutItem item && item.Tag is PluginItem pluginItem)
         {
+            if (pluginItem.IsDlss5) return;
             if (ViewModel.DeletePluginCommand.CanExecute(pluginItem))
             {
                 ViewModel.DeletePluginCommand.Execute(pluginItem);

@@ -24,6 +24,9 @@ public class PluginItem : INotifyPropertyChanged
     private string _gameVersionText = string.Empty;
     private long _fileSize;
     private DateTime _dateModified;
+    private bool _isDlss5;
+    private bool _isToggleEnabled = true;
+    private string? _customFileSizeDisplay;
 
     public string FileName
     {
@@ -121,6 +124,29 @@ public class PluginItem : INotifyPropertyChanged
         }
     }
 
+    /// <summary>True for the built-in DLSS5 entry, which is not backed by a DLL.</summary>
+    public bool IsDlss5
+    {
+        get => _isDlss5;
+        set
+        {
+            if (_isDlss5 == value) return;
+            _isDlss5 = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsToggleEnabled
+    {
+        get => _isToggleEnabled;
+        set
+        {
+            if (_isToggleEnabled == value) return;
+            _isToggleEnabled = value;
+            OnPropertyChanged();
+        }
+    }
+
     public bool IsVersionBlocked
     {
         get => _isVersionBlocked;
@@ -183,7 +209,21 @@ public class PluginItem : INotifyPropertyChanged
         }
     }
 
-    public string FileSizeDisplay => $"{(FileSize / 1024.0):F2} KB";
+    public string? CustomFileSizeDisplay
+    {
+        get => _customFileSizeDisplay;
+        set
+        {
+            if (_customFileSizeDisplay == value) return;
+            _customFileSizeDisplay = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(FileSizeDisplay));
+        }
+    }
+
+    public string FileSizeDisplay => !string.IsNullOrWhiteSpace(CustomFileSizeDisplay)
+        ? CustomFileSizeDisplay
+        : $"{(FileSize / 1024.0):F2} KB";
 
     public void RefreshState()
     {

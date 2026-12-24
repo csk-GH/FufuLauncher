@@ -76,23 +76,91 @@ public partial class PluginStoreViewModel
         if (sourceChoice == ContentDialogResult.None) return;
         var source = sourceChoice == ContentDialogResult.Primary ? Dlss5DownloadSources[0] : Dlss5DownloadSources[1];
 
-        string? folder;
-        try
+        // Ask for the save location in an in-app dialog. The path is editable and
+        // prefilled with Downloads, so users can simply press "开始下载"; the
+        // browse button is optional (it opens the native folder picker).
+        var defaultFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        defaultFolder = Path.Combine(defaultFolder, "Downloads");
+        var pathBox = new TextBox
         {
-            StatusMessage = "请选择 DLSS5 资源包的保存文件夹…";
-            folder = await FilePickerService.PickFolderAsync(
-                null,
-                PickerLocationId.Downloads,
-                error => DebugLog.Info("PluginStoreViewModel.Dlss5Download", $"[DLSS5] Folder picker: {error}"));
-        }
-        catch (Exception ex)
+            Text = defaultFolder,
+            PlaceholderText = @"例如 C:\Users\你的用户名\Downloads",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        var browseButton = new Button { Content = "浏览…", Margin = new Thickness(8, 0, 0, 0) };
+        var pathRow = new Grid();
+        pathRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        pathRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        pathRow.Children.Add(pathBox);
+        Grid.SetColumn(browseButton, 1);
+        pathRow.Children.Add(browseButton);
+        var pathError = new TextBlock { Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap };
+        var pathPanel = new StackPanel { Spacing = 8 };
+        pathPanel.Children.Add(new TextBlock
         {
-            DebugLog.Info("PluginStoreViewModel.Dlss5Download", $"[DLSS5] Folder picker failed: {ex.Message}");
-            await ShowDlss5MessageAsync(pageRoot.XamlRoot, "无法选择保存文件夹", ex.Message);
-            return;
-        }
+            Text = "请选择 DLSS5 资源包的保存文件夹。可以直接修改下面的路径，或点「浏览…」选择。",
+            TextWrapping = TextWrapping.Wrap,
+        });
+        pathPanel.Children.Add(pathRow);
+        pathPanel.Children.Add(new TextBlock
+        {
+            Text = $"将下载为：{Dlss5ArchiveFileName}",
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 12,
+            Opacity = 0.7,
+        });
+        pathPanel.Children.Add(pathError);
 
-        if (string.IsNullOrWhiteSpace(folder))
+        string? folder = null;
+        var destinationDialog = new ContentDialog
+        {
+            Title = "选择下载保存位置",
+            Content = pathPanel,
+            PrimaryButtonText = "开始下载",
+            CloseButtonText = "取消",
+            DefaultButton = ContentDialogButton.Primary,
+            XamlRoot = pageRoot.XamlRoot,
+        };
+        browseButton.Click += async (_, _) =>
+        {
+            try
+            {
+                var picked = await FilePickerService.PickFolderAsync(
+                    null,
+                    PickerLocationId.Downloads,
+                    error => DebugLog.Info("PluginStoreViewModel.Dlss5Download", $"[DLSS5] Folder picker: {error}"));
+                if (!string.IsNullOrWhiteSpace(picked))
+                {
+                    pathBox.Text = picked;
+                    pathError.Visibility = Visibility.Collapsed;
+                }
+            }
+            catch (Exception ex)
+            {
+                pathError.Text = "无法打开文件夹选择器：" + ex.Message;
+                pathError.Visibility = Visibility.Visible;
+            }
+        };
+        destinationDialog.PrimaryButtonClick += (_, args) =>
+        {
+            try
+            {
+                var raw = (pathBox.Text ?? string.Empty).Trim().Trim('"');
+                if (raw.Length == 0) throw new InvalidOperationException("请输入保存文件夹路径。");
+                raw = Environment.ExpandEnvironmentVariables(raw);
+                var full = Path.GetFullPath(raw);
+                if (!Directory.Exists(full)) Directory.CreateDirectory(full);
+                folder = full;
+            }
+            catch (Exception ex)
+            {
+                pathError.Text = "保存路径不可用：" + ex.Message;
+                pathError.Visibility = Visibility.Visible;
+                args.Cancel = true;
+            }
+        };
+        StatusMessage = "请选择 DLSS5 资源包的保存文件夹…";
+        if (await destinationDialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(folder))
         {
             StatusMessage = "已取消 DLSS5 资源包下载。";
             return;

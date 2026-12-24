@@ -260,6 +260,7 @@ public partial class PluginViewModel : INotifyPropertyChanged
             StatusMessage = string.Format("Plugin_LoadDoneCount_Format".GetLocalized(), Plugins.Count);
             CheckForDuplicates(nameConflictTracker);
             QueueDescriptionTranslation(Plugins.ToArray());
+            EnsureDlss5PluginItem();
         }
         catch (Exception ex)
         {
@@ -283,6 +284,7 @@ public partial class PluginViewModel : INotifyPropertyChanged
             var entries = new List<PluginAuditEntry>(Plugins.Count);
             foreach (var item in Plugins)
             {
+                if (item.IsDlss5) continue;
                 entries.Add(new PluginAuditEntry(
                     new DirectoryInfo(item.DirectoryPath).Name,
                     item.FileName,

@@ -4,6 +4,7 @@ Licensed under the MIT License.
 */
 
 using FufuLauncher.Contracts.Services;
+using FufuLauncher.Models;
 using FufuLauncher.Services;
 
 namespace FufuLauncher.ViewModels;
@@ -14,6 +15,7 @@ public partial class PluginViewModel
     private bool _isDlss5Available;
     private string _dlss5StatusText = string.Empty;
     private bool _syncingDlss5;
+    private PluginItem? _dlss5PluginItem;
 
     public bool IsDlss5Enabled
     {
@@ -65,12 +67,67 @@ public partial class PluginViewModel
             Dlss5StatusText = !IsDlss5Available
                 ? "请先在「其他设置」选择 DLSS5 资源包路径。"
                 : !enabled
-                    ? "已关闭。"
-                    : "已启用。启动时以「启动游戏时加载插件」总开关为准：关闭时不加载任何插件，打开后才会询问目标帧率并走 DLSS5 启动。";
+                    ? "DLSS5 v1.3 资源包 · 已关闭。"
+                    : "DLSS5 v1.3 资源包 · 已启用（受「启动游戏时加载插件」总开关控制）。";
+            SyncDlss5ItemState();
         }
         catch (Exception ex)
         {
             Dlss5StatusText = "读取 DLSS5 开关失败：" + ex.Message;
+            SyncDlss5ItemState();
+        }
+    }
+
+    /// <summary>
+    /// Adds the built-in DLSS5 entry to the same collection as normal plugins so
+    /// both the list and grid views render it with the exact same card template.
+    /// It deliberately has no on-disk DLL/config; its UI events are routed to
+    /// the DLSS5 settings instead.
+    /// </summary>
+    private void EnsureDlss5PluginItem()
+    {
+        _dlss5PluginItem ??= new PluginItem
+        {
+            IsDlss5 = true,
+            FileName = "DLSS5_GI_Ready",
+            DisplayName = "DLSS5 画质增强",
+            Developer = "Silent Orbit",
+            Description = "请先在「其他设置」选择 DLSS5 资源包路径。",
+            FullPath = string.Empty,
+            DirectoryPath = string.Empty,
+            // Non-empty makes the standard plugin-config button visible. The
+            // click is routed to Other settings before any file access.
+            ConfigFilePath = "dlss5:settings",
+            FileSize = 221201410,
+            CustomFileSizeDisplay = "211 MB",
+            DateModified = new DateTime(2026, 12, 24, 22, 0, 0),
+            IsToggleEnabled = false,
+            IsEnabled = false
+        };
+        if (!Plugins.Contains(_dlss5PluginItem)) Plugins.Insert(0, _dlss5PluginItem);
+        SyncDlss5ItemState();
+    }
+
+    private void SyncDlss5ItemState()
+    {
+        if (_dlss5PluginItem == null) return;
+        _dlss5PluginItem.IsEnabled = _isDlss5Enabled;
+        _dlss5PluginItem.IsToggleEnabled = _isDlss5Available;
+        _dlss5PluginItem.Description = _dlss5StatusText;
+    }
+
+    public async Task SetDlss5EnabledFromUiAsync(bool enabled)
+    {
+        try
+        {
+            var settings = App.GetService<ILocalSettingsService>();
+            await Dlss5IntegrationService.SetEnabledAsync(settings, enabled);
+            await LoadDlss5StateAsync();
+        }
+        catch (Exception ex)
+        {
+            Dlss5StatusText = "保存 DLSS5 开关失败：" + ex.Message;
+            SyncDlss5ItemState();
         }
     }
 

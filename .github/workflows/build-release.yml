@@ -1,0 +1,64 @@
+name: Build unsigned installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build launcher
+        shell: pwsh
+        run: dotnet build FufuLauncher/FufuLauncher.csproj -c Release -p:Platform=x64
+
+      - name: Publish updater
+        shell: pwsh
+        run: >
+          dotnet publish UpdateFufuLauncher/UpdateFufuLauncher.csproj -c Release
+          -p:Platform=x64 -f net8.0-windows -r win-x64 --self-contained false
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:IncludeAllContentForSelfExtract=true -p:DeleteExistingFiles=true
+          -o publish-updater
+
+      - name: Assemble payload and refresh integrity manifest
+        shell: pwsh
+        run: |
+          $out = "FufuLauncher/bin/x64/Release/net8.0-windows10.0.26100.0"
+          Copy-Item "publish-updater/UpdateFufuLauncher.exe" "$out/UpdateFufuLauncher.exe" -Force
+          $cap = (Get-FileHash "$out/CaptureApp.exe" -Algorithm SHA512).Hash.ToLower()
+          $lcl = (Get-FileHash "$out/Launcher.dll" -Algorithm SHA512).Hash.ToLower()
+          [IO.File]::WriteAllText((Join-Path $out "Assets/Launcher/hash.txt"), "`n$cap`n$lcl`n", [Text.UTF8Encoding]::new($false))
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" FufuLauncher.Installer/setup.iss'
+
+      - name: Upload unsigned installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: FufuLauncher.Installer/installer/FufuLauncher_Setup_v*.exe
+          if-no-files-found: error
+
+      # After SignPath approval, add the SignPath GitHub App and the submit step here.
+      # Use SignPath/github-action-submit-signing-request@v3 with repository secrets:
+      # SIGNPATH_API_TOKEN, SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
+      # SIGNPATH_SIGNING_POLICY_SLUG and SIGNPATH_ARTIFACT_CONFIGURATION_SLUG.

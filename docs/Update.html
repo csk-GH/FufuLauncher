@@ -1,16 +1,20 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>芙芙启动器 1.7.3.7 更新公告</title><style>body{font-family:"Microsoft YaHei",system-ui,sans-serif;background:#0f1115;color:#eceff4;line-height:1.8;margin:0}article{max-width:840px;margin:0 auto;padding:32px 22px 60px}h1{font-size:28px;line-height:1.4;border-bottom:1px solid #343a46;padding-bottom:14px}h2{font-size:22px;margin-top:34px;color:#8fd3ff}h3{font-size:18px;margin-top:26px}li{margin:6px 0}a{color:#7cc8ff}code{background:#202631;padding:2px 6px;border-radius:4px}p{color:#d7dce5}strong{color:#fff}</style></head><body><article><h1>芙芙启动器 1.7.3.7 更新公告</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>芙芙启动器 1.7.3.6 同版本修订更新公告</title><style>body{font-family:"Microsoft YaHei",system-ui,sans-serif;background:#0f1115;color:#eceff4;line-height:1.8;margin:0}article{max-width:840px;margin:0 auto;padding:32px 22px 60px}h1{font-size:28px;line-height:1.4;border-bottom:1px solid #343a46;padding-bottom:14px}h2{font-size:22px;margin-top:34px;color:#8fd3ff}h3{font-size:18px;margin-top:26px}li{margin:6px 0}a{color:#7cc8ff}code{background:#202631;padding:2px 6px;border-radius:4px}p{color:#d7dce5}strong{color:#fff}</style></head><body><article><h1>芙芙启动器 1.7.3.6 同版本修订更新公告</h1>
 <p>维护者：Silent Orbit</p>
-<p>版本号：<strong>1.7.3.7</strong>。请退出芙芙后安装/覆盖新安装包。</p>
+<p>版本号仍为 <strong>1.7.3.6</strong>（同版本修订，不是新版本号）。旧版 1.7.3.6 不会自动提示更新，请手动下载新的安装包，退出芙芙后覆盖安装。</p>
 <h2>本次更新</h2>
 <ul>
-<li><strong>DLSS5 RTX 40 系自动 Profile（实验性）</strong>：启动器识别 NVIDIA 显卡系列后，RTX 30 / 50 仍走资源包官方自动 Profile；RTX 40 系（含笔记本，如 4060 Laptop）自动按 <strong>RTX 30 Profile</strong> 准备启动，避免卡在 CMD「Enter 30 for the RTX 30 profile or 50 for the RTX 50 profile」。</li>
-<li>启动流程会写入 Profile 覆盖标记，并尽量切换资源包内对应的 NR 相关文件；启动日志中会记录本次使用的 GPU Profile。</li>
-<li>此为启动器侧改动，无需更换已下载的 DLSS5 资源包（仍使用原 CXP 包即可）。</li>
+<li>插件商城里的 DLSS5 可以直接下载到指定文件夹：推荐选「我的 GitHub」线路，使用多线程分段下载；也可以选原作者 Google Drive。</li>
+<li>插件管理中的 DLSS5 卡片改成和普通插件完全相同的列表/网格样式；设置按钮会跳到「其他设置」。</li>
+<li>新解压的 DLSS5 资源包不用先手动运行 启动_DLSS5.bat：选好文件夹后，第一次启动时会自动生成配置。</li>
+<li>插件商城下载量改为真实统计的「软件内成功下载次数」（同一设备同一天只计一次）。</li>
+<li>修复客户端状态仍显示旧版本 7.1.0 的问题，现在正确显示 7.3.0。</li>
+<li>社区里的 VanillaBBS 卡片保留，但旧论坛暂时停止服务，点击会提示暂未开放。</li>
+<li>普通插件下载仍使用旧的镜像加速设置；DLSS5 大包走多线程直连。</li>
 </ul>
 <h2>DLSS5 使用教程</h2>
 <h3>1. 在芙芙启动器内下载</h3>
 <p>打开「插件商城」→ 找到「DLSS5 画质增强」→ 点「安装」→ 点「安装此插件」。</p>
-<p>下载来源选「我的 GitHub（推荐）」，再选保存文件夹（建议纯英文、无空格路径），点「开始下载」。</p>
+<p>下载来源选「我的 GitHub（推荐）」，再选保存文件夹（默认是「下载」文件夹，也可以直接修改路径），点「开始下载」。</p>
 <p>建议保存到纯英文、没有空格的路径。下载完成后会显示 SHA-256 校验通过。</p>
 <h3>2. 解压资源包</h3>
 <p>下载下来的是 <code>.7z</code> 压缩包，Windows 自带功能不支持直接打开这种加密压缩包。请用 7-Zip 右键解压（解压密码：<code>yuanshenqidong</code>）。</p>
@@ -29,15 +33,13 @@
 <li>回到主页点「点击启动游戏」→ 在弹窗里输入这次想要的目标帧率（30～360）→ 点「启动游戏」。</li>
 </ol>
 <p>此时芙芙会用 DLSS5 资源包启动游戏，并自动关闭芙芙自带的「解锁帧率限制」，其他插件功能保留。</p>
-<p><strong>RTX 40 系：</strong>v1.7.3.7 起启动器会自动选 30 Profile，一般无需再手动输入。若仍弹出选择框，可手动输入 <code>30</code>。</p>
 <p><strong>注意：</strong>「启动游戏时加载插件」总开关关闭时，不会加载任何插件（包括 DLSS5）；只开 DLSS5 开关、不开总开关是无效的。</p>
 <h2>下载</h2>
 <ul>
 <li>GitHub Release：https://github.com/csk-GH/FufuLauncher/releases/latest</li>
 <li>更新说明：https://csk-gh.github.io/FufuLauncher/Update.html</li>
-<li>安装包 SHA-256：构建安装包后填入 <code>docs/Update.json</code></li>
-</ul>
-<h2>用户交流群</h2>
+<li>安装包 SHA-256：<code>8c89569d04f270cf8f55137d10f65797caec9747fa7726413830bb9a2de967af</code></li>
+</ul><h2>用户交流群</h2>
 <p>QQ 群：<strong>原神交流群 1137913746</strong></p>
 <p>点击加入：<a href="https://qm.qq.com/q/bdjqhghl7y">https://qm.qq.com/q/bdjqhghl7y</a></p>
 <p><img src="qq-group.jpg" alt="原神交流群二维码" width="260"></p>

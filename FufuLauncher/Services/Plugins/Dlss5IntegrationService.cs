@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using FufuLauncher.Contracts.Services;
+using FufuLauncher.Helpers;
 
 namespace FufuLauncher.Services;
 
@@ -64,9 +65,24 @@ public static class Dlss5IntegrationService
         root = NormalizeRoot(root);
         if (!IsValidPackageRoot(root)) throw new InvalidOperationException("DLSS5 资源包路径无效。");
 
+        // The original v1.3 script has an explicit -NrProfile parameter
+        // (auto/rtx30/rtx50). Only RTX 40 receives an override; RTX 30/50 and
+        // unknown adapters keep the original auto-detection flow unchanged.
+        var gpu = SystemEnvironmentHelper.GetGpuInfo();
+        var experimentalNrProfile = Dlss5GpuProfilePolicy.ResolveNrProfileOverride(
+            gpu.Vendor, gpu.Series, gpu.Name);
+
         var configPath = Path.Combine(root, "fps_config.json");
-        if (!File.Exists(configPath))
+        if (experimentalNrProfile != null)
+        {
+            // Re-apply the explicit profile even when fps_config.json exists,
+            // so an RTX 40 package previously configured as 50 is moved to 30.
+            await InitializePackageAsync(root, gameExePath, experimentalNrProfile);
+        }
+        else if (!File.Exists(configPath))
+        {
             await InitializePackageAsync(root, gameExePath);
+        }
 
         var config = JsonNode.Parse(await File.ReadAllTextAsync(configPath))?.AsObject()
                      ?? throw new InvalidOperationException("DLSS5 配置文件无法读取。");
@@ -110,7 +126,7 @@ public static class Dlss5IntegrationService
     /// ConfigureOnly mode once so the integrated launch works without the user
     /// having to run a separate .bat file first.
     /// </summary>
-    private static async Task InitializePackageAsync(string root, string gameExePath)
+    private static async Task InitializePackageAsync(string root, string gameExePath, string? nrProfileOverride = null)
     {
         var script = Path.Combine(root, "payload", "_internal", "configure_and_start.ps1");
         if (!File.Exists(script))
@@ -131,13 +147,35 @@ public static class Dlss5IntegrationService
         startInfo.ArgumentList.Add(script);
         startInfo.ArgumentList.Add("-GamePath");
         startInfo.ArgumentList.Add(gameExePath);
+        if (!string.IsNullOrEmpty(nrProfileOverride))
+        {
+            startInfo.ArgumentList.Add("-NrProfile");
+            startInfo.ArgumentList.Add(nrProfileOverride);
+        }
         startInfo.ArgumentList.Add("-ConfigureOnly");
 
         using var process = Process.Start(startInfo)
                             ?? throw new InvalidOperationException("无法初始化 DLSS5 资源包。");
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
-        await process.WaitForExitAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            try
+            {
+                if (!process.HasExited) process.Kill(entireProcessTree: true);
+            }
+            catch
+            {
+            }
+            throw new InvalidOperationException(
+                "DLSS5 资源包配置脚本超过 30 秒未完成。请确认显卡受资源包支持；" +
+                "RTX 40 系为实验性兼容，若仍卡住请退出芙芙并检查资源包是否完整。");
+        }
         if (process.ExitCode != 0 || !File.Exists(Path.Combine(root, "fps_config.json")))
         {
             var detail = (await stderr).Trim();

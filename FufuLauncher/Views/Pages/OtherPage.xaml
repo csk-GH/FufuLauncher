@@ -204,7 +204,7 @@
                                 <TextBlock Text="DLSS5 资源包路径"
                                            Style="{StaticResource BodyStrongTextBlockStyle}"
                                            FontFamily="{StaticResource AppGlobalFont}" />
-                                <TextBlock Text="选择下载并解压后的 DLSS5_GI_Ready 文件夹；启用开关在「插件」页面。"
+                                <TextBlock Text="选择下载并解压后的 DLSS5_GI_Ready 文件夹；启用开关在「插件」页面。RTX 40 系为实验性兼容支持，不承诺稳定性。"
                                            Style="{StaticResource CaptionTextBlockStyle}"
                                            Opacity="0.6" FontFamily="{StaticResource AppGlobalFont}"
                                            TextWrapping="Wrap" />

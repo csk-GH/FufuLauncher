@@ -47,27 +47,14 @@ public partial class GameLauncherService
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            var gpuProfile = Dlss5IntegrationService.ResolveGpuProfileOverride();
             await Dlss5IntegrationService.PrepareLaunchAsync(_localSettingsService, root, gameExePath, fps.Value);
-            if (!string.IsNullOrEmpty(gpuProfile))
-                logBuilder.AppendLine($"[DLSS5] GPU profile override: {gpuProfile} (RTX 40 uses RTX 30 profile experimentally)");
-            else
-                logBuilder.AppendLine("[DLSS5] GPU profile override: none (package default)");
             logBuilder.AppendLine($"[DLSS5] Prepared launch: root='{root}', target FPS={fps.Value}");
-
             var startInfo = new ProcessStartInfo
             {
                 FileName = Path.Combine(root, "unlockfps_nc.exe"),
                 WorkingDirectory = root,
-                // Need env vars for profile override; UseShellExecute must be false.
-                UseShellExecute = false,
+                UseShellExecute = true,
             };
-            if (!string.IsNullOrEmpty(gpuProfile))
-            {
-                startInfo.Environment["DLSS5_GPU_PROFILE"] = gpuProfile;
-                startInfo.Environment["FORCE_GPU_PROFILE"] = gpuProfile;
-                startInfo.Environment["GPU_PROFILE"] = gpuProfile;
-            }
             Process.Start(startInfo);
             logBuilder.AppendLine("[DLSS5] Started unlockfps_nc.exe");
             return new LaunchResult { Success = true, DetailLog = logBuilder.ToString() };

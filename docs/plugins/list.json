@@ -2,7 +2,7 @@
   "retcode": 0,
   "message": "ok",
   "data": {
-    "total": 1,
+    "total": 3,
     "page": 1,
     "plugins": [
       {
@@ -15,7 +15,11 @@
         "icon_url": "",
         "screenshots": [],
         "category": "visuals",
-        "tags": ["DLSS5", "画质", "原神"],
+        "tags": [
+          "DLSS5",
+          "画质",
+          "原神"
+        ],
         "downloads": 0,
         "size_bytes": 221201410,
         "min_app_version": "1.7.3.6",
@@ -26,6 +30,65 @@
         "visibility": "public",
         "update_type": "manual",
         "dependencies": []
+      },
+      {
+        "id": "skillcddisplay",
+        "name": "显示全队技能CD",
+        "developer": "风间千雪",
+        "description": "可显示前后台角色技能的剩余冷却时间和充能进度",
+        "long_description": "在游戏 HUD 中显示全队角色元素战技/元素爆发的剩余冷却时间、充能次数与充能进度。可在插件设置中分别控制是否显示元素战技CD、元素爆发CD、战技充能次数、元素爆发充能，以及是否始终显示元素爆发图标。作者：风间千雪；支持游戏 7.3。",
+        "version": "1.1.8",
+        "icon_url": "",
+        "screenshots": [],
+        "category": "utility",
+        "tags": [
+          "冷却",
+          "技能",
+          "HUD",
+          "原神"
+        ],
+        "downloads": 0,
+        "size_bytes": 399788,
+        "min_app_version": "1.7.3.8",
+        "updated_at": "2026-12-26T08:13:33Z",
+        "archive_file_name": "SkillCdDisplayPlugin.zip",
+        "file_hash": "363d58d5cba2003e1164e1c49187183576c606d32df0fd85bedba2156c65eab7",
+        "download_url": "https://github.com/csk-GH/FufuLauncher/releases/download/v1.7.3.8/SkillCdDisplayPlugin.zip",
+        "visibility": "public",
+        "update_type": "manual",
+        "dependencies": [],
+        "lua_install_url": "https://csk-gh.github.io/FufuLauncher/plugins/scripts/skillcddisplay.lua",
+        "lua_hash": "0106ecd92c54f0c9a1472331e46174d8541bc9daf52cd7c6737cbfd581e390a5",
+        "dll_file_name": "DisplayCD.dll"
+      },
+      {
+        "id": "autopickup",
+        "name": "自动拾取",
+        "developer": "花生",
+        "description": "自动拾取名单中的物品",
+        "long_description": "自动拾取掉落物和采集物。可在插件设置中开关1星到4星掉落物、圣遗物、采集物品，选择黑名单预设或白名单模式。作者：花生；支持游戏 7.3。",
+        "version": "7.3.0",
+        "icon_url": "",
+        "screenshots": [],
+        "category": "gameplay",
+        "tags": [
+          "拾取",
+          "自动化",
+          "原神"
+        ],
+        "downloads": 0,
+        "size_bytes": 131542,
+        "min_app_version": "1.7.3.8",
+        "updated_at": "2026-12-26T08:13:33Z",
+        "archive_file_name": "Autopickup.zip",
+        "file_hash": "827e8b9214c1e5a4941a3a425f2bd6db70acee983a362f1752ee5bc95bf2a279",
+        "download_url": "https://github.com/csk-GH/FufuLauncher/releases/download/v1.7.3.8/Autopickup.zip",
+        "visibility": "public",
+        "update_type": "manual",
+        "dependencies": [],
+        "lua_install_url": "https://csk-gh.github.io/FufuLauncher/plugins/scripts/autopickup.lua",
+        "lua_hash": "200f5f33c77ebeba0319e5a9d3ec924b28132decee61db6ede3a4ec688b0c349",
+        "dll_file_name": "Autopickup.dll"
       }
     ]
   }

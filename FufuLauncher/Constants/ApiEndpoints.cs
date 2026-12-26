@@ -360,13 +360,13 @@ namespace FufuLauncher.Constants
         public const string DocsContentBaseUrl = PluginStoreBaseUrl + "/api/docs/zh-CN";
 
         public const string UnlockerLiteCdnZipUrl =
-            "https://cdn.fufu.skin/dll/YuanShen-UnlockerLite.zip";
+            "https://csk-gh.github.io/FufuLauncher/plugins/YuanShen-UnlockerLite.zip";
 
         public const string UnlockerLiteReleaseApiUrl =
-            "https://api.github.com/repos/FufuLauncher/YuanShen-UnlockerLite/releases/latest";
+            "https://api.github.com/repos/csk-GH/FufuLauncher/releases/latest";
 
         public const string UnlockerLiteReleaseZipUrl =
-            "https://github.com/FufuLauncher/YuanShen-UnlockerLite/releases/latest/download/YuanShen-UnlockerLite.zip";
+            "https://github.com/csk-GH/FufuLauncher/releases/latest/download/YuanShen-UnlockerLite.zip";
 
         public const string YaeMetadataPrimaryUrl = "https://rin.holohat.work/schicksal/metadata";
         public const string YaeMetadataMirrorUrl = "https://ena-rin.holohat.work//schicksal/metadata";
